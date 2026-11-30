@@ -80,7 +80,7 @@ export const services: Service[] = [
   },
   {
     slug: "website",
-    relatedProjects: ["mydiabetes", "caffe-stella-polare", "weight-loss-conversion"],
+    relatedProjects: ["somewhere-in-mountains", "cataleya-transfer-wien", "aurelys", "caffe-stella-polare"],
     de: {
       title: "Website Design",
       headline: "Websites, die vertrauen schaffen und Besucher zu Kunden führen",
@@ -597,7 +597,7 @@ export const services: Service[] = [
   },
   {
     slug: "ux-ui",
-    relatedProjects: ["bottle-pirates", "focasma", "mydiabetes"],
+    relatedProjects: ["ochre", "bottle-pirates", "focasma", "weight-loss-conversion"],
     de: {
       title: "UX/UI Design",
       headline: "Digitale Produkte, die Nutzer verstehen und gerne benutzen",

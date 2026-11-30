@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { projectPath } from "../lib/routes";
 import { localizeProject, type Project, projects } from "../data/projects";
 import { Button } from "./ui/button";
 import {
@@ -15,8 +16,9 @@ interface CaseStudyProps {}
 export function CaseStudy({}: CaseStudyProps) {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const [project, setProject] = useState<Project | null>(null);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const project: Project | null = projects.find((p) => p.slug === slug) ?? null;
+  const [isLoaded, setIsLoaded] = useState(true);
+  const isFirstRender = useRef(true);
   const [scrollY, setScrollY] = useState(0);
   const { language } = useLanguage();
 
@@ -32,12 +34,17 @@ export function CaseStudy({}: CaseStudyProps) {
 
   useEffect(() => {
     if (!slug) return;
-    
-    const foundProject = projects.find((p) => p.slug === slug);
-    setProject(foundProject || null);
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+
+    // Short fade when switching between case studies
     setIsLoaded(false);
-    setTimeout(() => setIsLoaded(true), 100);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const timer = setTimeout(() => setIsLoaded(true), 100);
+    window.scrollTo({ top: 0, behavior: "auto" });
+    return () => clearTimeout(timer);
   }, [slug]);
 
   // additive translateY helper honoring BASE_Y + optional parallax multiplier
@@ -77,8 +84,13 @@ export function CaseStudy({}: CaseStudyProps) {
   const localizedProject = localizeProject(project, language);
   const prevProject = prevProjectRaw ? localizeProject(prevProjectRaw, language) : null;
   const nextProject = nextProjectRaw ? localizeProject(nextProjectRaw, language) : null;
+  const liveUrl = localizedProject.links?.find(
+    (link) => link.startsWith("http") && !/instagram|\.pdf$/i.test(link)
+  );
+  const coverIsPhoto = project.coverFit === "cover";
 
   return (
+    <main id="main-content">
     <article
       className={`min-h-screen bg-white relative overflow-hidden transition-all duration-700 ${
         isLoaded
@@ -86,18 +98,6 @@ export function CaseStudy({}: CaseStudyProps) {
           : "opacity-0 translate-y-4"
       }`}
     >
-      {/* Background Greek image (shifted by BASE_Y) */}
-      <div
-        className="absolute right-0 w-96 h-full opacity-5 pointer-events-none"
-        style={{ top: BASE_Y, bottom: 0 }}
-      >
-        <ImageWithFallback
-          src="https://images.unsplash.com/photo-1571115764595-644a1f56a55c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080"
-          alt="Greek columns"
-          className="w-full h-full object-cover object-left"
-        />
-      </div>
-
       {/* Floating geometric elements wrapper (shifted by BASE_Y) */}
       <div
         className="absolute left-0 right-0 bottom-0 pointer-events-none z-0"
@@ -127,36 +127,35 @@ export function CaseStudy({}: CaseStudyProps) {
 
       {/* Header (shifted by BASE_Y) */}
       <header
-        className="pt-24 pb-12 px-8 md:px-16 max-w-7xl mx-auto relative z-20"
+        className="pt-24 pb-12 px-5 md:px-16 max-w-7xl mx-auto relative z-20"
         style={{ marginTop: BASE_Y }}
       >
-        <Button
-          variant="ghost"
-          onClick={() => navigate('/')}
-          className="mb-8 -ml-4 bg-black text-white border-2 border-black font-grotesk font-bold uppercase tracking-wide hover:bg-yellow hover:text-black transition-all duration-300 brutal-shadow-sm"
+        <Link
+          to="/#work"
+          className="mb-8 inline-flex items-center px-4 py-2 bg-black text-white border-2 border-black font-grotesk font-bold text-sm uppercase tracking-wide hover:bg-yellow hover:text-black transition-all duration-300 brutal-shadow-sm"
         >
-          <ArrowLeft className="mr-2 size-4" />
+          <ArrowLeft className="mr-2 size-4" aria-hidden="true" />
           {language === "de" ? "Zurück zu Arbeiten" : "Back to Work"}
-        </Button>
+        </Link>
 
         <div className="space-y-8">
           {/* Tags */}
-          <div className="flex flex-wrap gap-3">
+          <ul className="flex flex-wrap gap-2 md:gap-3" aria-label={language === "de" ? "Themen" : "Topics"}>
             {localizedProject.tags.map((tag) => (
-              <div
+              <li
                 key={tag}
-                className="bg-stone-light border-2 border-black px-4 py-2 brutal-shadow-sm"
+                className="bg-stone-light border-2 border-black px-3 py-1.5 md:px-4 md:py-2 brutal-shadow-sm"
               >
-                <span className="font-inter font-medium text-black text-sm uppercase tracking-wider">
+                <span className="font-inter font-medium text-black text-xs md:text-sm uppercase tracking-wider">
                   {tag}
                 </span>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
 
           {/* Title Block */}
-          <div className="bg-yellow border-2 border-black p-8 brutal-shadow-lg marble-texture max-w-4xl">
-            <h1 className="font-grotesk font-black text-black mb-4">
+          <div className="bg-yellow border-2 border-black p-6 md:p-8 brutal-shadow-lg marble-texture max-w-4xl">
+            <h1 className="font-grotesk font-black text-black uppercase text-3xl sm:text-4xl lg:text-5xl leading-[1] tracking-tight mb-5 break-words hyphens-auto">
               {localizedProject.title}
             </h1>
 
@@ -164,7 +163,7 @@ export function CaseStudy({}: CaseStudyProps) {
               {localizedProject.summary}
             </p>
 
-            <div className="flex items-center gap-8">
+            <div className="flex flex-wrap items-stretch gap-4">
               <div className="bg-black text-white px-4 py-2">
                 <span className="font-inter text-xs uppercase tracking-wider">
                   {language === "de" ? "Kategorie" : "Category"}
@@ -181,28 +180,47 @@ export function CaseStudy({}: CaseStudyProps) {
                   {project.year}
                 </div>
               </div>
+              {liveUrl && (
+                <a
+                  href={liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-white text-black border-2 border-black px-5 py-2 font-grotesk font-bold uppercase tracking-wide hover:bg-black hover:text-yellow transition-colors duration-300 brutal-shadow-sm"
+                >
+                  {language === "de" ? "Live-Website ansehen" : "Visit live site"}
+                  <ExternalLink className="size-4" aria-hidden="true" />
+                </a>
+              )}
             </div>
           </div>
         </div>
       </header>
 
       {/* Hero Image */}
-      <div className="mb-16 px-8 md:px-16 max-w-7xl mx-auto relative z-20">
+      <div className="mb-16 px-5 md:px-16 max-w-7xl mx-auto relative z-20">
         <div className="relative">
           <div className="absolute inset-0 bg-stone rotate-1 brutal-shadow-lg" />
-          <div className="relative overflow-hidden border-2 border-black">
+          <div className="relative overflow-hidden border-2 border-black bg-white">
             <ImageWithFallback
-              src={localizedProject.heroImage}
+              src={localizedProject.heroImage ?? localizedProject.cover}
               alt={localizedProject.title}
-              className="w-[80vw] h-[41vh] group-hover:scale-105 transition-transform duration-500"
+              loading="eager"
+              fetchPriority="high"
+              className={
+                coverIsPhoto
+                  ? "block w-full h-auto"
+                  : "block w-full h-[41vh] object-contain p-6 md:p-10"
+              }
             />
-            <div className="absolute bottom-0 right-0 w-24 h-32 bg-yellow border-l-2 border-t-2 border-black" />
+            {!coverIsPhoto && (
+              <div className="absolute bottom-0 right-0 w-24 h-32 bg-yellow border-l-2 border-t-2 border-black" />
+            )}
           </div>
         </div>
       </div>
 
       {/* Content Sections */}
-      <div className="px-8 md:px-16 max-w-6xl mx-auto space-y-16 relative z-20">
+      <div className="px-5 md:px-16 max-w-6xl mx-auto space-y-16 relative z-20">
         {/* Overview */}
         <section>
           <div className="bg-white border-2 border-black p-8 brutal-shadow-lg">
@@ -243,7 +261,7 @@ export function CaseStudy({}: CaseStudyProps) {
                         <div className="overflow-hidden border-2 border-black">
                           <ImageWithFallback
                               src={image}
-                              alt={`${localizedProject.title} gallery image ${index + 1}`}
+                              alt={`${localizedProject.title} – ${language === "de" ? "Ansicht" : "view"} ${index + 1}`}
                               className="w-full h-auto object-contain hover:scale-105 transition-transform duration-500"
                           />
                         </div>
@@ -269,7 +287,7 @@ export function CaseStudy({}: CaseStudyProps) {
         </section>
 
         {/* Gallery */}
-        {localizedProject.gallery.length > 1 && (
+        {localizedProject.gallery.length > 0 && (
           <section>
             <div className="bg-white border-2 border-black p-6 mb-8 brutal-shadow">
               <h2 className="font-grotesk font-bold text-black mb-6">
@@ -277,8 +295,8 @@ export function CaseStudy({}: CaseStudyProps) {
               </h2>
               <p className="font-inter text-base text-black leading-relaxed">
                 {language === "de"
-                  ? "Die Projektgalerie zeigt den gesamten Designprozess - von Markenstil und Mockups bis zu Logo, Landingpage und weiteren visuellen Ergebnissen."
-                  : "The project gallery offers a comprehensive view of the design process, including the brand style, mockups, logo development, landing page, and additional visual assets that illustrate the project outcome."}
+                  ? "Ausgewählte Ansichten aus dem Projekt."
+                  : "Selected views from the project."}
               </p>
             </div>
 
@@ -289,7 +307,7 @@ export function CaseStudy({}: CaseStudyProps) {
                     <div className="overflow-hidden border-2 border-black">
                       <ImageWithFallback
                         src={image}
-                        alt={`${localizedProject.title} gallery image ${index + 1}`}
+                        alt={`${localizedProject.title} – ${language === "de" ? "Ansicht" : "view"} ${index + 1}`}
                         className="w-full h-auto object-contain hover:scale-105 transition-transform duration-500"
                       />
                     </div>
@@ -402,6 +420,8 @@ export function CaseStudy({}: CaseStudyProps) {
                 <video
                   src={localizedProject.video}
                   controls
+                  preload="metadata"
+                  playsInline
                   className="w-full h-auto"
                   style={{ maxHeight: '80vh' }}
                 >
@@ -414,68 +434,65 @@ export function CaseStudy({}: CaseStudyProps) {
       </div>
 
       {/* Navigation */}
-      <nav className="py-16 px-8 md:px-16 max-w-7xl mx-auto border-t-4 border-black mt-16 bg-stone-light relative z-20">
+      <nav aria-label={language === "de" ? "Weitere Projekte" : "More projects"} className="py-16 px-5 md:px-16 max-w-7xl mx-auto border-t-4 border-black mt-16 bg-stone-light relative z-20">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
           {/* Back to Work */}
           <div className="bg-white border-2 border-black p-6 brutal-shadow">
             <h3 className="font-grotesk font-bold text-black mb-4">
               {language === "de" ? "ALLE ARBEITEN ANSEHEN" : "VIEW ALL WORK"}
             </h3>
-            <Button
-              onClick={() => navigate('/')}
-              className="bg-yellow text-black border-2 border-black font-grotesk font-bold uppercase tracking-wide hover:bg-yellow-dark transition-all duration-300 brutal-shadow-sm"
+            <Link
+              to="/#work"
+              className="inline-flex items-center px-4 py-2 bg-yellow text-black border-2 border-black font-grotesk font-bold text-sm uppercase tracking-wide hover:bg-yellow-dark transition-all duration-300 brutal-shadow-sm"
             >
-              <ExternalLink className="mr-2 size-4" />
+              <ArrowLeft className="mr-2 size-4" aria-hidden="true" />
               {language === "de" ? "Alle Projekte" : "All Projects"}
-            </Button>
+            </Link>
           </div>
 
           {/* Project Navigation */}
           <div className="flex flex-col sm:flex-row gap-4">
             {prevProject && (
-              <div className="bg-black text-white p-4 brutal-shadow">
-                <span className="font-inter text-xs uppercase tracking-wider text-stone mb-2 block">
-                  {language === "de" ? "Vorheriges" : "Previous"}
+              <Link
+                to={projectPath(prevProject.slug)}
+                rel="prev"
+                className="group/nav block bg-black text-white p-4 brutal-shadow max-w-xs hover:bg-yellow hover:text-black transition-colors duration-300"
+              >
+                <span className="font-inter text-xs uppercase tracking-wider opacity-70 mb-2 block">
+                  {language === "de" ? "Vorheriges Projekt" : "Previous project"}
                 </span>
-                <Button
-                  variant="ghost"
-                  onClick={() =>
-                    navigate(`/project/${prevProject.slug}`)
-                  }
-                  className="text-white hover:text-yellow font-grotesk font-bold p-0 h-auto"
-                >
-                  <ArrowLeft className="mr-2 size-4" />
+                <span className="font-grotesk font-bold inline-flex items-start gap-2">
+                  <ArrowLeft className="size-4 mt-1 shrink-0" aria-hidden="true" />
                   {prevProject.title}
-                </Button>
-              </div>
+                </span>
+              </Link>
             )}
 
             {nextProject && (
-              <div className="bg-black text-white p-4 brutal-shadow">
-                <span className="font-inter text-xs uppercase tracking-wider text-stone mb-2 block">
-                  {language === "de" ? "Nächstes" : "Next"}
+              <Link
+                to={projectPath(nextProject.slug)}
+                rel="next"
+                className="group/nav block bg-black text-white p-4 brutal-shadow max-w-xs hover:bg-yellow hover:text-black transition-colors duration-300"
+              >
+                <span className="font-inter text-xs uppercase tracking-wider opacity-70 mb-2 block">
+                  {language === "de" ? "Nächstes Projekt" : "Next project"}
                 </span>
-                <Button
-                  variant="ghost"
-                  onClick={() =>
-                    navigate(`/project/${nextProject.slug}`)
-                  }
-                  className="text-white hover:bg-yellow font-grotesk font-bold p-0 h-auto"
-                >
+                <span className="font-grotesk font-bold inline-flex items-start gap-2">
                   {nextProject.title}
-                  <ArrowRight className="ml-2 size-4" />
-                </Button>
-              </div>
+                  <ArrowRight className="size-4 mt-1 shrink-0" aria-hidden="true" />
+                </span>
+              </Link>
             )}
           </div>
         </div>
       </nav>
 
       {/* Abstract Typography Element */}
-      <div className="absolute bottom-20 right-16 text-stone text-9xl font-grotesk font-black opacity-15 select-none pointer-events-none z-0">
+      <div aria-hidden="true" className="absolute bottom-20 right-16 text-stone text-9xl font-grotesk font-black opacity-15 select-none pointer-events-none z-0 hidden md:block">
         CASE
       </div>
     </article>
+    </main>
   );
 }
 

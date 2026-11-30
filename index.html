@@ -3,33 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Harpreet | UX/UI &amp; Brand Designer</title>
+    <meta name="theme-color" content="#FFD600" />
+    <!--
+      The tags between the two markers are the defaults for the homepage.
+      The build replaces them per page (scripts/prerender.mjs) and the app keeps
+      them in sync while navigating (src/lib/seo.ts). Change texts in src/config/site.ts.
+    -->
+    <!--seo:start-->
+    <title>Harpreet Nehar | UX/UI- &amp; Webdesigner in Wien – Happydesign</title>
     <meta
       name="description"
-      content="Portfolio von Harpreet: UX/UI- und Brand-Design, Case Studies und Projekte aus Wien. Schwerpunkte: digitale Produkte, Markenidentität und nutzerzentriertes Design."
+      content="UX/UI-, Web- und Brand-Designer aus Wien. Ich gestalte und entwickle Websites, Apps und Marken. Case Studies ansehen und Projekt anfragen."
     />
-    <meta name="author" content="Harpreet" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://harpreet-n.github.io/" />
+    <link rel="canonical" href="https://happydesign.at/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Happydesign" />
-    <meta property="og:title" content="Harpreet | UX/UI &amp; Brand Designer" />
-    <meta
-      property="og:description"
-      content="Portfolio von Harpreet: UX/UI- und Brand-Design, Case Studies und Projekte aus Wien."
-    />
-    <meta property="og:url" content="https://harpreet-n.github.io/" />
-    <meta property="og:locale" content="de_AT" />
-    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:title" content="Harpreet Nehar | UX/UI- &amp; Webdesigner in Wien – Happydesign" />
+    <meta property="og:url" content="https://happydesign.at/" />
+    <meta property="og:image" content="https://happydesign.at/og/home.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Harpreet | UX/UI &amp; Brand Designer" />
-    <meta
-      name="twitter:description"
-      content="UX/UI and brand design portfolio with case studies from Vienna, Austria."
-    />
+    <!--seo:end-->
     <link rel="icon" type="image/svg+xml" href="/happydesign.svg" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt" />
-    <link href="./src/styles/globals.css" rel="stylesheet" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
   </head>
   <body>
     <div id="root"></div>

@@ -1,20 +1,20 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { projectPath } from "../lib/routes";
 import { localizeProject, projects } from "../data/projects";
 import { useScrollAnimation, useStaggeredAnimation, useParallaxScroll } from "./hooks/useScrollAnimation";
 import {ImageWithFallback} from "./figma/ImageWithFallback.tsx";
 import { useLanguage } from "../context/LanguageContext";
 
-interface BentoGridProps {
-  onProjectClick: (slug: string) => void;
-}
+const INITIAL_PROJECTS = 5;
 
-export function BentoGrid({ onProjectClick }: BentoGridProps) {
+export function BentoGrid() {
   const [scrollY, setScrollY] = useState(0);
   const [showAllProjects, setShowAllProjects] = useState(false);
   const { language } = useLanguage();
 
-  // Show only first 5 projects initially, or all if toggled
-  const displayedProjects = (showAllProjects ? projects : projects.slice(0, 5)).map((project) =>
+  // Show the newest projects first, the rest on request
+  const displayedProjects = (showAllProjects ? projects : projects.slice(0, INITIAL_PROJECTS)).map((project) =>
     localizeProject(project, language)
   );
 
@@ -40,7 +40,7 @@ export function BentoGrid({ onProjectClick }: BentoGridProps) {
     `translateY(${BASE_Y + scrollY * mult + extra}px)`;
 
   return (
-    <section className="relative bg-stone-light overflow-hidden py-16 md:py-24">
+    <section id="work" aria-labelledby="work-heading" className="relative bg-stone-light overflow-hidden py-16 md:py-24 scroll-mt-4">
       <div
         className="absolute inset-0 pointer-events-none opacity-10"
         style={{
@@ -126,20 +126,20 @@ export function BentoGrid({ onProjectClick }: BentoGridProps) {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-end">
             <div>
-              <h2 className="font-grotesk font-black text-black mb-6">
+              <h2 id="work-heading" className="font-grotesk font-black text-black uppercase text-3xl md:text-5xl leading-none tracking-tight mb-6">
                 {language === "de" ? "Projekte & Case Studies" : "Projects & Case Studies"}
               </h2>
 
               <div className="bg-white border-2 border-black p-4 brutal-shadow hover-lift">
                 <p className="font-inter text-stone-dark">
                   {language === "de"
-                    ? "Eine Sammlung von Designprojekten aus UX/UI, Branding und Rebranding."
-                    : "A collection of design projects spanning UX/UI, branding, rebranding."}
+                    ? "Websites, Apps und Marken: von Kundenprojekten, die live sind, bis zu eigenen Produkten und Konzepten."
+                    : "Websites, apps and brands: from live client projects to my own products and concepts."}
                 </p>
               </div>
             </div>
 
-            <div className="text-right">
+            <div className="text-right hidden lg:block" aria-hidden="true">
               <div className="text-stone text-6xl font-grotesk font-black opacity-20 select-none hover-rotate transition-transform duration-1000">
                 {language === "de" ? "ARBEITEN" : "WORK"}
               </div>
@@ -155,18 +155,19 @@ export function BentoGrid({ onProjectClick }: BentoGridProps) {
             const isYellow = index % 4 === 0;
 
             return (
-              <div
+              <Link
                 key={project.id}
+                to={projectPath(project.slug)}
+                aria-label={`${project.title} – ${language === "de" ? "Case Study ansehen" : "view case study"}`}
                 className={`${isLarge ? "md:col-span-2 lg:col-span-2" : ""} ${
                   isWide ? "md:col-span-2 lg:col-span-1" : ""
-                } group cursor-pointer transition-all duration-700 ${getItemAnimationClass(index)}`}
-                onClick={() => onProjectClick(project.slug)}
+                } group block transition-all duration-700 ${getItemAnimationClass(index)}`}
                 style={{ 
-                  transitionDelay: `${index * 100}ms`,
+                  transitionDelay: `${Math.min(index, 5) * 100}ms`,
                 }}
               >
                 <div
-                  className={`relative border-2 border-black brutal-shadow-sm hover:brutal-shadow-lg hover-lift ${
+                  className={`relative h-full flex flex-col border-2 border-black brutal-shadow-sm hover:brutal-shadow-lg hover-lift ${
                     isYellow ? "bg-yellow" : "bg-white"
                   }`}
                 >
@@ -179,7 +180,12 @@ export function BentoGrid({ onProjectClick }: BentoGridProps) {
                         <ImageWithFallback
                             src={project.cover}
                             alt={project.title}
-                            className="h-full w-full group-hover:scale-105 transition-transform duration-500"
+                            width={1440}
+                            height={900}
+                            loading={index < 2 ? "eager" : "lazy"}
+                            className={`h-full w-full group-hover:scale-105 transition-transform duration-500 ${
+                              project.coverFit === "cover" ? "object-cover object-left-top" : "object-contain p-6"
+                            }`}
                         />
                       <div className="absolute top-0 right-0 w-16 h-4 bg-stone border-l-2 border-b-2 border-black hover-rotate transition-transform duration-300" />
                       {isLarge && (
@@ -189,52 +195,61 @@ export function BentoGrid({ onProjectClick }: BentoGridProps) {
                   </div>
 
                   {/* Project Info */}
-                  <div className="p-6">
-                    <div className="inline-block bg-black text-white px-3 py-1 text-xs font-inter uppercase tracking-wider mb-4 hover-brutal">
-                      {project.category}
+                  <div className="p-6 flex flex-col flex-1 border-t-2 border-black">
+                    <div className="flex items-center justify-between gap-3 mb-4">
+                      <div className="inline-block bg-black text-white px-3 py-1 text-xs font-inter uppercase tracking-wider">
+                        {project.category}
+                      </div>
+                      <span className="font-grotesk font-bold text-sm text-black">{project.year}</span>
                     </div>
 
                     <h3 className="font-grotesk font-bold text-black text-xl mb-3 leading-tight">
                       {project.title}
                     </h3>
 
-                    <p className="font-inter text-stone-dark text-sm leading-relaxed mb-4">
+                    <p className={`font-inter text-sm leading-relaxed mb-4 line-clamp-3 ${isYellow ? "text-black" : "text-stone-dark"}`}>
                       {project.summary}
                     </p>
 
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2 mt-auto">
                       {project.tags
                         .slice(0, 3)
                         .map((tag, tagIndex) => (
                           <span
                             key={tagIndex}
-                            className="bg-stone-light border border-black px-2 py-1 text-xs font-inter font-medium hover-scale transition-transform duration-200"
+                            className="bg-stone-light border border-black px-2 py-1 text-xs font-inter font-medium"
                           >
                             {tag}
                           </span>
                         ))}
                     </div>
+
+                    <span className="mt-5 inline-flex items-center gap-2 font-grotesk font-bold text-sm uppercase tracking-wide text-black">
+                      {language === "de" ? "Case Study ansehen" : "View case study"}
+                      <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+                    </span>
                   </div>
 
                   {/* Abstract accents */}
                   <div className="absolute -top-2 -left-2 w-4 h-4 bg-black opacity-60 hover-rotate transition-all duration-300" />
                   <div className="absolute -bottom-2 -right-2 w-6 h-4 bg-yellow-dark border border-black rotate-45 hover-scale transition-all duration-300" />
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>
 
         {/* Show All / Hide Projects Button */}
-        {projects.length > 5 && (
+        {projects.length > INITIAL_PROJECTS && (
           <div className="mt-12 text-center">
             <button
               onClick={() => setShowAllProjects(!showAllProjects)}
+              aria-expanded={showAllProjects}
               className="bg-white border-2 border-black px-8 py-4 font-grotesk font-bold uppercase tracking-wide hover:bg-yellow hover:text-black hover-brutal transition-all duration-300 brutal-shadow-sm"
             >
               {showAllProjects
                 ? (language === "de" ? "Projekte ausblenden" : "Hide Projects")
-                : (language === "de" ? "Alle Projekte anzeigen" : "Show All Projects")}
+                : (language === "de" ? `Alle ${projects.length} Projekte anzeigen` : `Show all ${projects.length} projects`)}
             </button>
           </div>
         )}

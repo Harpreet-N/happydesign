@@ -1,9 +1,12 @@
-# https://harpreet-n.github.io/
+# https://happydesign.at/
 User-agent: *
 Allow: /
 
 # AI / LLM crawlers
 User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
 Allow: /
 
 User-agent: ChatGPT-User
@@ -12,7 +15,10 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
-User-agent: Claude-Web
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
 Allow: /
 
 User-agent: PerplexityBot
@@ -24,7 +30,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-User-agent: cohere-ai
-Allow: /
-
-Sitemap: https://harpreet-n.github.io/sitemap.xml
+Sitemap: https://happydesign.at/sitemap.xml

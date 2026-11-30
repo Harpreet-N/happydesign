@@ -10,7 +10,7 @@ import angularIcon from "@/assets/svg/angular.svg";
 import htmlIcon from "@/assets/svg/html.svg";
 import cssIcon from "@/assets/svg/css.svg";
 import tsIcon from "@/assets/svg/typescript.svg";
-import happy2Image from "@/assets/img/happy2.jpeg";
+import happy2Image from "@/assets/img/happy2.webp";
 import { useLanguage } from "../context/LanguageContext";
 
 

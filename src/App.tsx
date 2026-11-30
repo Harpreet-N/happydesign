@@ -9,7 +9,8 @@ import { ServicePage } from './components/ServicePage';
 import { ServiceRedirect } from './components/ServiceRedirect';
 import { LegacyHappydesignRedirect } from './components/LegacyHappydesignRedirect';
 import { getServiceSlugFromPath } from './data/services';
-import { LanguageProvider, useLanguage } from './context/LanguageContext';
+import { LanguageProvider, useLanguage, type Language } from './context/LanguageContext';
+import { localizedPath, stripTrailingSlash } from './lib/routes';
 import { SeoManager } from './components/SeoManager';
 
 type Page = 'home' | 'about' | 'contact' | 'case-study' | 'impressum' | 'datenschutz' | 'service';
@@ -18,11 +19,11 @@ function AppContent() {
   const [currentPage, setCurrentPage] = useState<Page>('home');
   const navigate = useNavigate();
   const location = useLocation();
-  const { language, setLanguage } = useLanguage();
+  const { language } = useLanguage();
 
   // Update currentPage based on current route
   useEffect(() => {
-    const path = location.pathname;
+    const path = stripTrailingSlash(location.pathname);
     if (path === '/') {
       setCurrentPage('home');
     } else if (path.startsWith('/project/')) {
@@ -38,8 +39,7 @@ function AppContent() {
 
   // While on the home route, update currentPage based on the section in view
   useEffect(() => {
-    const path = location.pathname;
-    if (path !== '/') return;
+    if (stripTrailingSlash(location.pathname) !== '/') return;
 
     const observer = new IntersectionObserver(
       () => {
@@ -88,11 +88,27 @@ function AppContent() {
     };
   }, [location.pathname]);
 
+  // Links like "/#work" scroll to their section once the page is there
+  useEffect(() => {
+    if (!location.hash) return;
+    const timer = setTimeout(() => {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [location.hash, location.pathname]);
+
   const handleNavigate = (page: string) => {
     if (page === 'home') {
       navigate('/');
-      // Scroll to top of page
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // "Work" jumps to the project grid
+      setTimeout(() => {
+        const element = document.getElementById('work');
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 100);
     } else if (page === 'about') {
       navigate('/');
       // Scroll to about section after navigation
@@ -112,9 +128,9 @@ function AppContent() {
         }
       }, 100);
     } else if (page === 'impressum') {
-      navigate('/impressum');
+      navigate('/impressum/');
     } else if (page === 'datenschutz') {
-      navigate('/datenschutz');
+      navigate('/datenschutz/');
     }
   };
 
@@ -125,26 +141,36 @@ function AppContent() {
   return (
     <div className="min-h-screen bg-background">
       <SeoManager />
-      <div className="fixed top-6 right-6 z-[60]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[70] focus:bg-black focus:text-white focus:px-4 focus:py-3 font-grotesk font-bold"
+      >
+        {language === 'de' ? 'Zum Inhalt springen' : 'Skip to content'}
+      </a>
+      <nav
+        aria-label={language === 'de' ? 'Sprache' : 'Language'}
+        className="fixed top-4 right-4 md:top-6 md:right-6 z-[60]"
+      >
         <div className="flex items-center bg-black border-2 border-black brutal-shadow-sm">
-          <button
-            onClick={() => setLanguage('de')}
-            className={`px-4 py-2 font-grotesk font-bold text-xs uppercase tracking-wide transition-all duration-300 ${
-              language === 'de' ? 'bg-yellow text-black' : 'bg-black text-white hover:bg-yellow hover:text-black'
-            }`}
-          >
-            DE
-          </button>
-          <button
-            onClick={() => setLanguage('en')}
-            className={`px-4 py-2 font-grotesk font-bold text-xs uppercase tracking-wide border-l-2 border-black transition-all duration-300 ${
-              language === 'en' ? 'bg-yellow text-black' : 'bg-black text-white hover:bg-yellow hover:text-black'
-            }`}
-          >
-            EN
-          </button>
+          {(['de', 'en'] as const).map((code, index) => (
+            <a
+              key={code}
+              href={localizedPath(location.pathname, code)}
+              hrefLang={code}
+              lang={code}
+              aria-current={language === code ? 'true' : undefined}
+              aria-label={code === 'de' ? 'Deutsch' : 'English'}
+              className={`px-4 py-2 font-grotesk font-bold text-xs uppercase tracking-wide transition-colors duration-300 ${
+                index > 0 ? 'border-l-2 border-black' : ''
+              } ${
+                language === code ? 'bg-yellow text-black' : 'bg-black text-white hover:bg-yellow hover:text-black'
+              }`}
+            >
+              {code.toUpperCase()}
+            </a>
+          ))}
         </div>
-      </div>
+      </nav>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route 
@@ -179,9 +205,9 @@ function AppContent() {
   );
 }
 
-export default function App() {
+export default function App({ language = 'de' }: { language?: Language }) {
   return (
-    <LanguageProvider>
+    <LanguageProvider language={language}>
       <AppContent />
     </LanguageProvider>
   );

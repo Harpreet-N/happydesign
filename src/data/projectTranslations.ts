@@ -6,6 +6,74 @@ type TranslatableFields = Pick<
 >;
 
 export const germanProjectTranslations: Record<string, TranslatableFields> = {
+  "somewhere-in-mountains": {
+    title: "Somewhere in Mountains – Website für einen Trekking-Guide",
+    tags: ["Webdesign", "UX/UI", "Webentwicklung", "Tourismus", "SEO"],
+    summary:
+      "Website für Jenish Maharjan, freiberuflicher Trekking-Guide aus Kathmandu. Private Himalaya-Treks, Rafting und Safari auf einer ruhigen, schnellen Seite, die Besucher direkt ins WhatsApp-Gespräch führt.",
+    category: "Webdesign & Entwicklung",
+    overview:
+      "Somewhere in Mountains ist die Website von Jenish Maharjan, einem freiberuflichen Trekking-Guide aus Kathmandu. Er plant und begleitet private Treks zu Annapurna, Langtang, Everest und Manaslu und bietet Rafting am Trishuli sowie Safaris in Chitwan an.\n\nIch war selbst mit Jenish im Langtang-Tal unterwegs und habe danach seine Website gestaltet und umgesetzt: Struktur, Design, Entwicklung und Launch auf eigener Domain.",
+    problem:
+      "Jenish hatte keine Website. Neue Gäste kamen über Empfehlungen und Instagram. Wer online Guides verglich, fand nichts zum Prüfen: keine Routen, keine Fakten, kein Gesicht.\n\nBesucher planen eine große Reise aus der Ferne und haben immer dieselben Fragen: Welcher Trek passt zu meinen Tagen und meiner Kondition? Wer geht mit mir? Was kostet es und wie buche ich? Große Agenturen antworten mit langen Paketlisten. Ein einzelner Guide braucht das Gegenteil: zuerst Vertrauen, dann einen einfachen Weg ins Gespräch.",
+    process:
+      "Ausgangspunkt waren die Fragen, die ich selbst als Gast hatte. Daran habe ich die Inhalte geordnet: Routen, der Guide, Ablauf der Planung, Leistungen, beste Reisezeit.\n\nWichtige Entscheidungen:\n\n• Eine Seite, die die ganze Geschichte erzählt, plus Detailseiten für einzelne Treks\n• Jeder Trek mit denselben Fakten: Tage, Schwierigkeit, höchster Punkt, für wen geeignet\n• WhatsApp als einziger Kontaktweg, weil Jenish unterwegs genau so arbeitet\n• Eine blaue Farbwelt aus dem Licht der Berge statt der üblichen Erdtöne\n• Serifenschrift für Überschriften, klare Grotesk für Fakten und Bedienelemente\n• Echte Fotos von seinen Treks, Rafting-Touren und Safaris",
+    solution:
+      "Die Seite beginnt mit einem klaren Versprechen und zwei Aktionen: Trek planen oder Routen ansehen. Vier Treks zeigen die Bandbreite vom viertägigen Einstieg bis zum vierzehntägigen Manaslu Circuit.\n\nWichtige Funktionen:\n\n1. Trek-Finder: drei Fragen zu Tagen, Erfahrung und Interessen schlagen passende Routen vor\n2. Trek-Karten mit vergleichbaren Fakten statt Werbetext\n3. „How it works“ in vier Schritten, von der ersten Nachricht bis zum ersten Morgen am Trail\n4. Rafting und Safari als Ergänzung nach dem Trek\n5. Saison-Übersicht für Trekking, Rafting und Safari, mit Textversion für Screenreader\n6. WhatsApp-Button mit vorbereiteter Nachricht, dazu Bewertungen und FAQ\n\nDie Website setzt keine Cookies und nutzt kein Tracking. Es steht also kein Consent-Banner zwischen Besucher und Bergen.",
+    results:
+      "Die Website ist unter somewhereinmountains.com live. Jenish hat jetzt einen Link, den er Interessierten schicken kann: Routen, Fakten und Bewertungen an einem Ort. Anfragen landen direkt in seinem WhatsApp.\n\nDas Projekt deckt den ganzen Weg von der Idee bis zum Launch ab: Informationsarchitektur, UI-Design, responsive Umsetzung, SEO-Grundlagen mit strukturierten Metadaten und Deployment.",
+  },
+  "cataleya-transfer-wien": {
+    title: "Cataleya Transfer Wien – Website für Flughafentransfers",
+    tags: ["Webdesign", "UX/UI", "SEO", "Buchungsstrecke", "Webentwicklung"],
+    summary:
+      "Website und Online-Buchung für Cataleya, einen Flughafentransfer zum Fixpreis am Flughafen Wien (VIE). Von mir gestaltet, entwickelt und für Google und KI-Suche optimiert.",
+    category: "Webdesign & SEO",
+    overview:
+      "Cataleya Transfer Wien bringt Reisende zum Fixpreis zum und vom Flughafen Wien-Schwechat. Ich betreibe den Service nebenberuflich und habe den gesamten digitalen Auftritt aufgebaut: Marke, Website, Buchungsstrecke, Inhalte und Suchmaschinenoptimierung.\n\nDie Seite gibt es auf Deutsch und Englisch. Sie hat ein Ziel: einen Transfer in unter zwei Minuten buchen.",
+    problem:
+      "Flughafentransfers sind ein dichter lokaler Markt. Gesucht wird kurz vor der Reise, verglichen werden wenige Treffer, gebucht wird, wer verlässlich wirkt und einen klaren Preis nennt.\n\nViele Mitbewerber verstecken Preise hinter einem Anruf, laden mobil langsam und sagen wenig darüber, was am Flughafen passiert. Reisende wollen drei Antworten: Was kostet es? Ist der Fahrer wirklich da? Wo treffen wir uns? Ein neuer Anbieter muss außerdem erst gefunden werden, bei Google und zunehmend in KI-Assistenten.",
+    process:
+      "Ich habe die Fragen gesammelt, die Reisende vor der Buchung stellen, und jede in einen Abschnitt oder eine eigene Seite übersetzt.\n\nWichtige Entscheidungen:\n\n• Fixpreis und Buchungsbutton ab dem ersten Screen sichtbar\n• Zwei Einstiege, „zum Flughafen“ und „vom Flughafen“, weil die Bedürfnisse verschieden sind\n• Buchung in vier Schritten: Richtung, Datum und Uhrzeit, Fahrzeug, Bestätigung\n• Landingpages für Wien, die Bundesländer und Strecken nach Bratislava, Budapest und Prag\n• Inhalte, die echte Suchanfragen beantworten, mit strukturierten Daten und llms.txt für KI-Suche\n• Mobile first, mit einer Buchungsleiste, die beim Scrollen erreichbar bleibt",
+    solution:
+      "Die Startseite beantwortet Preis, Pünktlichkeit und Abholung in den ersten Screens und wiederholt die Buchung an jedem Entscheidungspunkt.\n\nWichtige Funktionen:\n\n1. Online-Buchung mit Fixpreis vor der Bestätigung\n2. Fahrzeitvergleich zwischen Transfer, Zug und Flughafenbus\n3. Treffpunkt-Guide mit Terminalplan für die Ankunft\n4. Regionale und internationale Landingpages für die lokale Suche\n5. FAQ, Extras und Zahlungsarten in klarer Sprache\n6. Deutsch und Englisch, Kontakt per Telefon und WhatsApp\n\nDie Gestaltung ist ruhig und vertrauenswürdig: dunkles Navy, ein warmes Gelb für Aktionen und große, gut lesbare Schrift.",
+    results:
+      "Die Website ist unter cataleya-transfer-wien.at live und nimmt Buchungen online an. Sie gibt einem kleinen lokalen Anbieter die Klarheit, die Kunden von großen Plattformen kennen: Preis, Ablauf und Treffpunkt sind geklärt, bevor jemand anruft.\n\nDas Projekt zeigt, wie ich UX, Design, Entwicklung und SEO in einem Produkt verbinde. Hier teste ich auch, was ich später Kunden empfehle.",
+  },
+  ochre: {
+    title: "Ochre – App für Farbmessungen",
+    tags: ["Mobile App", "UX/UI Design", "Produktdesign", "Farbe", "Konzept"],
+    summary:
+      "Ochre ist eine Mobile-first-App, die die Farben eines fotografierten Ortes ausliest und als Messungen in einem persönlichen Journal sammelt. Mein eigenes Produkt, von Konzept und Naming bis zum Interface.",
+    category: "Mobile App • Produktdesign",
+    overview:
+      "Ochre macht aus Fotos von Orten im Freien, und aus Standbildern aus Videos, Farbmessungen. Ein Foto wird zu einer bildschirmfüllenden Komposition aus weichen, unregelmäßigen Mosaikflächen. Jede Messung bleibt in einem Journal erhalten.\n\nDer Name kommt vom Erdpigment Ocker: Farbe, aus dem Boden genommen. Ochre ist mein eigenes Produkt und wird laufend weiterentwickelt.",
+    problem:
+      "Die meisten Paletten-Tools liefern eine Reihe Farbfelder und Hex-Codes. Das hilft für den Moment, sagt aber nichts über den Ort, von dem die Farben stammen, und es entsteht nichts über die Zeit.\n\nIch wollte ein Werkzeug, das Farbe wie eine Messung behandelt: draußen aufnehmen, behalten, mit früheren Messungen vergleichen. Und es musste einhändig am Handy funktionieren, weil dort die Fotos entstehen.",
+    process:
+      "Ich habe das Produkt rund um „Messungen“ statt Paletten neu gedacht: Ein Ort bekommt einen Messwert, und der Startscreen zeigt die letzte Messung und wohin das Journal farblich tendiert.\n\nWichtige Entscheidungen:\n\n• Mobile first, in jedem Schritt auf Handygröße geprüft\n• Ein Regler von 3 bis 16 Farben, der die dominantesten behält, statt fixer Vorgaben\n• Das Foto als kleines Vorschaubild im Kopfbereich, damit das Mosaik reine Farbe bleibt\n• Datendarstellung mit großem Wert, kleiner Einheit und einem Satz in klarer Sprache\n• Warme, randlose Karten als Basis des Interface",
+    solution:
+      "Die Gestaltung ist ruhig, organisch und editorial: warmes Papier als Hintergrund, ein tiefes Waldgrün statt reinem Schwarz, Farbfamilien namens Moos, Himmel, Erde, Glut und Stein, und Ocker als einziger Akzent.\n\nEine elegante Serifenschrift trägt die Titel, eine klare Grotesk übernimmt Bedienelemente, Daten und Farbwerte.\n\nWichtige Funktionen:\n\n1. Messungen aus Fotos und aus Video-Standbildern\n2. Ein bildschirmfüllendes Mosaik für jede Messung\n3. Ein Journal, das zeigt, wohin deine Farben über die Zeit tendieren\n4. Palettengröße von 3 bis 16 Farben einstellbar\n5. Optionales Konto zum Speichern und Synchronisieren",
+    results:
+      "Ochre ist ein funktionierendes Produktkonzept mit vollständiger Interface-Richtung und wächst weiter. Die rechtlichen Grundlagen für Österreich, also Impressum, Datenschutz und Barrierefreiheit, sind von Anfang an Teil des Designs.\n\nDas Projekt zeigt, wie ich eine Produktidee selbstständig entwickle: Positionierung und Naming, Interaktionskonzept, visuelles System und die Details, die ein Interface ruhig wirken lassen.",
+  },
+  aurelys: {
+    title: "Aurélys – Scroll-gesteuerte 3D-Landingpage",
+    tags: ["Webdesign", "3D", "Motion", "Three.js", "Konzeptprojekt"],
+    summary:
+      "Konzept-Landingpage für die fiktive Floristikmarke Aurélys: Eine 3D-Blüte bleibt im Bild und dreht sich beim Scrollen, während sich der Inhalt um sie herum ändert. Umgesetzt mit Three.js und GSAP, für Mobile optimiert und auf Barrierefreiheit geprüft.",
+    category: "Konzept / 3D-Web",
+    overview:
+      "Aurélys ist eine eigeninitiierte Design-Demo für eine Floristikmarke, die es nicht gibt. Die Idee: Eine einzelne 3D-Blüte steht fix im Viewport, Scrollen dreht sie, und der Seiteninhalt wechselt um sie herum.\n\nDas Projekt lotet aus, wie weit eine scroll-gesteuerte 3D-Seite gehen kann, wenn sie am Handy schnell laden und zugänglich bleiben soll.",
+    problem:
+      "Scroll-gesteuerte 3D-Websites beeindrucken im Showreel und scheitern oft im Alltag. Modelle sind zu schwer für mobile Verbindungen, Bewegung ignoriert Nutzereinstellungen, und Inhalte sind per Tastatur oder Screenreader schwer erreichbar.\n\nDie Ausgangslage machte das konkret: Das Rohmodell der Blüte hatte 54,9 MB und 1,88 Millionen Dreiecke. Darauf wartet niemand.",
+    process:
+      "Performance und Barrierefreiheit waren von der ersten Skizze an Gestaltungsvorgaben.\n\nWichtige Schritte:\n\n• Konzept und Storyboard: Was zeigt die Blüte an welcher Scrollposition, welcher Inhalt steht daneben\n• Stack: Three.js fürs Rendering, GSAP ScrollTrigger für die Timeline, Lenis für weiches Scrollen, Vite für den Build\n• Modelloptimierung mit gltf-transform, mit eigenen Versionen für Desktop und Mobile\n• Accessibility-Audit nach WCAG 2.1 AA\n\nDie 3D-Blüte und die sieben Fotografien wurden mit Magnific generiert, die Entwicklung war KI-gestützt.",
+    solution:
+      "Das Ergebnis ist eine durchgehende Szene. Die Blüte ist die Konstante. Text, Fotos und Farben um sie herum ändern sich mit der Scrollposition, sodass die Seite wie eine langsame Kamerafahrt um ein einzelnes Objekt wirkt.\n\nDas Modell schrumpfte von 54,9 MB auf 1,76 MB für Desktop und 374 KB für Mobile. Die Inhalte bleiben echter Text und sind auch ohne 3D-Szene erreichbar.",
+    results:
+      "Aurélys zeigt, dass eine ausdrucksstarke 3D-Seite und eine verantwortungsvolle kein Widerspruch sind: rund 97 % weniger Modellgewicht am Desktop, eine eigene Mobile-Version und ein Accessibility-Audit als Teil des Builds.\n\nAls Konzeptprojekt zeigt es, wie ich Art Direction, Motion und Frontend-Entwicklung in einer Arbeit verbinde.",
+  },
   "bottle-pirates": {
     title: "Bottle Pirates",
     tags: ["Mobile App", "UX/UI Design", "Marktplatz", "Community", "Social Commerce"],

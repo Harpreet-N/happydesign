@@ -1,4 +1,6 @@
-import { useNavigate, useParams, Navigate } from "react-router-dom";
+import { useParams, Navigate, Link } from "react-router-dom";
+import { localizeProject, projects } from "../data/projects";
+import { projectPath } from "../lib/routes";
 import { ArrowLeft, Mail, MessageCircle, ExternalLink } from "lucide-react";
 import { Button } from "./ui/button";
 import { useScrollAnimation } from "./hooks/useScrollAnimation";
@@ -12,7 +14,6 @@ interface ServicePageProps {
 
 export function ServicePage({ onBack }: ServicePageProps) {
   const { slug } = useParams<{ slug: string }>();
-  const navigate = useNavigate();
   const { language } = useLanguage();
   const service = slug ? getServiceBySlug(slug) : undefined;
 
@@ -127,17 +128,20 @@ export function ServicePage({ onBack }: ServicePageProps) {
                 : "See examples from my portfolio:"}
             </p>
             <div className="flex flex-wrap gap-3">
-              {service.relatedProjects.map((projectSlug) => (
-                <button
+              {service.relatedProjects.map((projectSlug) => {
+                const related = projects.find((item) => item.slug === projectSlug);
+                if (!related) return null;
+                return (
+                <Link
                   key={projectSlug}
-                  type="button"
-                  onClick={() => navigate(`/project/${projectSlug}`)}
+                  to={projectPath(projectSlug)}
                   className="inline-flex items-center gap-2 bg-yellow text-black border-2 border-black px-4 py-2 font-grotesk font-bold text-sm uppercase tracking-wide brutal-shadow-sm hover-brutal transition-all"
                 >
-                  {projectSlug.replace(/-/g, " ")}
-                  <ExternalLink className="size-4" />
-                </button>
-              ))}
+                  {localizeProject(related, language).title}
+                  <ExternalLink className="size-4" aria-hidden="true" />
+                </Link>
+                );
+              })}
             </div>
           </div>
         )}

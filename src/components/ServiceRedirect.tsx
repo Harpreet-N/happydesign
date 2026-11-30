@@ -7,5 +7,5 @@ export function ServiceRedirect() {
   if (!slug || !getServiceBySlug(slug)) {
     return <Navigate to="/" replace />;
   }
-  return <Navigate to={`/${slug}`} replace />;
+  return <Navigate to={`/${slug}/`} replace />;
 }

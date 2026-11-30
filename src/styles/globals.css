@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700;800;900&display=swap');
+/* Fonts are self-hosted (see src/main.tsx): faster first paint, no requests to Google. */
 @import "tailwindcss";
 
 @tailwind base;
@@ -144,7 +144,7 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
 }
 
@@ -160,7 +160,7 @@
 @layer base {
   :where(:not(:has([class*=" text-"]), :not(:has([class^="text-"])))) {
     h1 {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
       font-size: clamp(2rem, 8vw, 6rem);
       font-weight: 900;
       line-height: 0.9;
@@ -169,7 +169,7 @@
     }
 
     h2 {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
       font-size: clamp(1.5rem, 5vw, 3rem);
       font-weight: 800;
       line-height: 0.95;
@@ -178,7 +178,7 @@
     }
 
     h3 {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
       font-size: clamp(1.25rem, 3vw, 2rem);
       font-weight: 700;
       line-height: 1.1;
@@ -187,7 +187,7 @@
     }
 
     h4 {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
       font-size: clamp(1rem, 2.5vw, 1.5rem);
       font-weight: 600;
       line-height: 1.2;
@@ -195,14 +195,14 @@
     }
 
     p {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
       font-size: 1rem;
       font-weight: 400;
       line-height: 1.6;
     }
 
     label {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
       font-size: 0.875rem;
       font-weight: 500;
       line-height: 1.5;
@@ -211,7 +211,7 @@
     }
 
     button {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
       font-size: 1rem;
       font-weight: 600;
       line-height: 1.2;
@@ -220,7 +220,7 @@
     }
 
     input {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
       font-size: 1rem;
       font-weight: 400;
       line-height: 1.5;
@@ -231,11 +231,11 @@
 /* Greek brutalist utility classes */
 @layer utilities {
   .font-grotesk {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
   }
   
   .font-inter {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
   }
   
   /* Color utilities */
@@ -531,4 +531,36 @@
 
 html {
   font-size: var(--font-size);
+}
+/* Keyboard users always see where they are */
+:focus-visible {
+  outline: 3px solid #000000;
+  outline-offset: 3px;
+}
+
+.bg-black:focus-visible,
+.bg-black :focus-visible,
+footer :focus-visible {
+  outline-color: var(--color-yellow);
+}
+
+/* Respect the system setting for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .animate-fade-out-down,
+  .animate-fade-out-scale {
+    opacity: 1;
+    transform: none;
+  }
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
-import happyImage from "@/assets/img/happy.jpg";
+import happyImage from "@/assets/img/happy.webp";
 import { useScrollAnimation, useParallaxScroll } from "./hooks/useScrollAnimation";
 import { useLanguage } from "../context/LanguageContext";
 
@@ -56,7 +56,8 @@ export function ParallaxHero() {
 
         {/* Floating Geometric Elements (wrapper shifted by BASE_Y) */}
         <div
-            className="absolute left-0 right-0 bottom-0 pointer-events-none z-0"
+            aria-hidden="true"
+            className="absolute left-0 right-0 bottom-0 pointer-events-none z-0 hidden md:block"
             style={{top: BASE_Y}}
         >
           <div
@@ -122,24 +123,30 @@ export function ParallaxHero() {
                 }`}
             >
               {/* Tag */}
-              <div className="inline-block bg-black text-white px-6 py-2 mb-8 brutal-shadow-sm hover-brutal">
-                <h1 className="font-inter text-sm uppercase tracking-wider">
-                  {language === "de"
-                    ? "Harpreet — UX/UI- & Brand-Designer Portfolio"
-                    : "Harpreet — UX/UI & Brand Designer Portfolio"}
-                </h1>
+              <div className="inline-block bg-black text-white px-6 py-2 mb-8 mr-24 md:mr-0 brutal-shadow-sm">
+                <p className="font-inter text-sm uppercase tracking-wider">
+                  {language === "de" ? "Harpreet Nehar — Portfolio" : "Harpreet Nehar — Portfolio"}
+                </p>
               </div>
+
+              <h1 className="font-grotesk font-black text-black uppercase text-4xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-tight mb-8 max-w-2xl">
+                {language === "de" ? (
+                  <>UX/UI- &amp; Webdesigner <span className="inline-block bg-black text-yellow px-2 py-1 mt-2 leading-none whitespace-nowrap">aus Wien</span></>
+                ) : (
+                  <>UX/UI &amp; web designer <span className="inline-block bg-black text-yellow px-2 py-1 mt-2 leading-none whitespace-nowrap">in Vienna</span></>
+                )}
+              </h1>
 
               {/* Subtitle */}
               <div {...subtitleAnimation.animationProps}
                    className="bg-white border-2 border-black p-6 mb-8 brutal-shadow max-w-lg hover-lift">
                 <p className="font-grotesk font-bold text-black text-xl leading-tight mb-2">
-                  {language === "de" ? "UX/UI- UND BRAND-DESIGNER" : "UX/UI & BRAND DESIGNER"}
+                  {language === "de" ? "WEBSITES, APPS UND MARKEN" : "WEBSITES, APPS AND BRANDS"}
                 </p>
                 <p className="font-inter text-base text-stone-dark leading-relaxed">
                   {language === "de"
-                    ? "Ich verbinde Design, Technologie und Kultur. Als Grafikdesigner und Entwickler helfe ich dabei, Ideen zum Leben zu bringen."
-                    : "I merge design, technology, and culture. As a graphic designer and developer, I’m here to bring your ideas to life."}
+                    ? "Ich gestalte und entwickle digitale Produkte, vom ersten Konzept bis zur fertigen Website. Designer mit Informatik-Hintergrund: Was ich entwerfe, kann ich auch umsetzen."
+                    : "I design and build digital products, from the first concept to the finished website. A designer with a computer science background: what I design, I can also build."}
                 </p>
               </div>
 
@@ -154,9 +161,19 @@ export function ParallaxHero() {
                     className="bg-black text-white px-8 py-4 border-2 border-black font-grotesk font-bold uppercase tracking-wide hover:bg-yellow hover:text-black brutal-shadow-sm group hover-brutal transition-all duration-300"
                 >
                   {language === "de" ? "Lass uns zusammenarbeiten" : "Let's Work Together"}
-                  <span className="inline-block ml-2 group-hover:translate-x-1 transition-transform">
+                  <span aria-hidden="true" className="inline-block ml-2 group-hover:translate-x-1 transition-transform">
                   →
                 </span>
+                </button>
+                <button
+                    onClick={() => {
+                      const el = document.getElementById("work");
+                      if (el)
+                        el.scrollIntoView({behavior: "smooth"});
+                    }}
+                    className="bg-white text-black px-8 py-4 border-2 border-black font-grotesk font-bold uppercase tracking-wide hover:bg-black hover:text-white brutal-shadow-sm transition-all duration-300"
+                >
+                  {language === "de" ? "Projekte ansehen" : "View projects"}
                 </button>
               </div>
             </div>
@@ -170,7 +187,11 @@ export function ParallaxHero() {
                 <div className="relative w-80 h-96 border-2 border-black overflow-hidden bg-marble marble-texture">
                   <ImageWithFallback
                       src={happyImage}
-                      alt={language === "de" ? "Harpreet — Porträt" : "Harpreet — portrait"}
+                      alt={language === "de" ? "Porträt von Harpreet Nehar, UX/UI-Designer aus Wien" : "Portrait of Harpreet Nehar, UX/UI designer from Vienna"}
+                      loading="eager"
+                      fetchPriority="high"
+                      width={640}
+                      height={768}
                       className="w-full h-full object-cover object-center scale-110 opacity-90 transition-transform duration-500 hover:scale-115"
                   />
                   <div

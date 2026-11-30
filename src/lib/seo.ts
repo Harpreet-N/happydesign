@@ -1,181 +1,325 @@
 import { SITE, absoluteAssetUrl, siteUrl } from "../config/site";
+import type { Language } from "../context/LanguageContext";
+import { localizeProject, projects } from "../data/projects";
+import {
+  getServiceBySlug,
+  getServiceContent,
+  getServiceSlugFromPath,
+} from "../data/services";
+import { localizedPath, projectPath, stripTrailingSlash } from "./routes";
+
+type JsonLd = Record<string, unknown>;
 
 export interface PageSeo {
+  language: Language;
   title: string;
   description: string;
-  path?: string;
-  type?: "website" | "article";
-  image?: string;
+  /** Route path without language prefix, e.g. "/project/ochre". */
+  path: string;
+  type: "website" | "article";
+  /** Absolute image URL for link previews. */
+  image: string;
   noindex?: boolean;
-  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  jsonLd: JsonLd[];
 }
 
 const META_ATTR = "data-seo-managed";
 
-function upsertMeta(
-  attribute: "name" | "property",
-  key: string,
-  content: string
-) {
-  let element = document.head.querySelector(
-    `meta[${attribute}="${key}"][${META_ATTR}]`
-  ) as HTMLMetaElement | null;
-
-  if (!element) {
-    element = document.createElement("meta");
-    element.setAttribute(attribute, key);
-    element.setAttribute(META_ATTR, "true");
-    document.head.appendChild(element);
-  }
-
-  element.setAttribute("content", content);
+/** Shortens text to a search-result friendly length without cutting words. */
+export function clip(text: string, max = 158): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:–-]$/, "")}…`;
 }
 
-function upsertLink(rel: string, href: string) {
-  let element = document.head.querySelector(
-    `link[rel="${rel}"][${META_ATTR}]`
-  ) as HTMLLinkElement | null;
-
-  if (!element) {
-    element = document.createElement("link");
-    element.setAttribute("rel", rel);
-    element.setAttribute(META_ATTR, "true");
-    document.head.appendChild(element);
-  }
-
-  element.setAttribute("href", href);
+function pageUrl(path: string, language: Language): string {
+  return siteUrl(localizedPath(path, language));
 }
 
-function clearJsonLd() {
-  document
-    .head
-    .querySelectorAll(`script[type="application/ld+json"][${META_ATTR}]`)
-    .forEach((node) => node.remove());
-}
+/* ---------- structured data ---------- */
 
-function injectJsonLd(data: Record<string, unknown> | Record<string, unknown>[]) {
-  const script = document.createElement("script");
-  script.type = "application/ld+json";
-  script.setAttribute(META_ATTR, "true");
-  script.textContent = JSON.stringify(data);
-  document.head.appendChild(script);
-}
-
-export function applyPageSeo(seo: PageSeo) {
-  const canonicalPath = seo.path ?? "/";
-  const canonical = siteUrl(canonicalPath);
-  const image = seo.image ?? absoluteAssetUrl("/happydesign.svg");
-  const robots = seo.noindex ? "noindex, nofollow" : "index, follow";
-
-  document.title = seo.title;
-
-  upsertMeta("name", "description", seo.description);
-  upsertMeta("name", "robots", robots);
-  upsertMeta("name", "author", SITE.name);
-  upsertMeta("name", "keywords", SITE.keywords.join(", "));
-
-  upsertMeta("property", "og:title", seo.title);
-  upsertMeta("property", "og:description", seo.description);
-  upsertMeta("property", "og:type", seo.type ?? "website");
-  upsertMeta("property", "og:url", canonical);
-  upsertMeta("property", "og:site_name", SITE.brand);
-  upsertMeta("property", "og:locale", SITE.locale);
-  upsertMeta("property", "og:locale:alternate", SITE.localeAlternate);
-  upsertMeta("property", "og:image", image);
-
-  upsertMeta("name", "twitter:card", "summary_large_image");
-  upsertMeta("name", "twitter:title", seo.title);
-  upsertMeta("name", "twitter:description", seo.description);
-  upsertMeta("name", "twitter:image", image);
-
-  upsertLink("canonical", canonical);
-
-  clearJsonLd();
-  if (seo.jsonLd) {
-    injectJsonLd(seo.jsonLd);
-  }
-}
-
-export function buildPersonJsonLd() {
+export function buildPersonJsonLd(language: Language): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: SITE.name,
+    "@id": `${siteUrl("/")}#person`,
+    name: SITE.fullName,
+    alternateName: [SITE.name, SITE.brand],
     url: siteUrl("/"),
-    jobTitle: "UX/UI & Brand Designer",
+    image: absoluteAssetUrl(SITE.portrait),
+    jobTitle: SITE.jobTitle[language],
     email: `mailto:${SITE.email}`,
     address: {
       "@type": "PostalAddress",
-      addressLocality: "Vienna",
+      addressLocality: language === "de" ? "Wien" : "Vienna",
       addressCountry: "AT",
     },
+    alumniOf: [
+      { "@type": "CollegeOrUniversity", name: "FH St. Pölten" },
+      { "@type": "CollegeOrUniversity", name: "FH Technikum Wien" },
+    ],
+    knowsLanguage: ["de", "en"],
     sameAs: SITE.sameAs,
     knowsAbout: [
-      "User Experience Design",
-      "User Interface Design",
+      "UX Design",
+      "UI Design",
+      "Web Design",
       "Brand Identity",
       "Design Systems",
-      "Prototyping",
+      "Frontend Development",
+      "SEO",
     ],
   };
 }
 
-export function buildWebsiteJsonLd() {
+function buildWebsiteJsonLd(language: Language): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: `${SITE.name} Portfolio`,
-    alternateName: SITE.brand,
+    "@id": `${siteUrl("/")}#website`,
+    name: SITE.brand,
+    alternateName: `${SITE.fullName} Portfolio`,
     url: siteUrl("/"),
-    inLanguage: ["de", "en"],
-    author: {
-      "@type": "Person",
-      name: SITE.name,
-    },
+    inLanguage: language,
+    publisher: { "@id": `${siteUrl("/")}#person` },
   };
 }
 
-export function buildServiceJsonLd(input: {
-  name: string;
-  description: string;
-  path: string;
-}) {
+function buildProjectListJsonLd(language: Language): JsonLd {
   return {
     "@context": "https://schema.org",
-    "@type": "Service",
-    name: input.name,
-    description: input.description,
-    url: siteUrl(input.path),
-    provider: {
-      "@type": "Person",
-      name: SITE.name,
-      url: siteUrl("/"),
-    },
-    areaServed: {
-      "@type": "City",
-      name: "Vienna",
-    },
+    "@type": "ItemList",
+    name: language === "de" ? "Projekte & Case Studies" : "Projects & Case Studies",
+    itemListElement: projects.map((project, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: localizeProject(project, language).title,
+      url: pageUrl(projectPath(project.slug), language),
+    })),
   };
 }
 
-export function buildCreativeWorkJsonLd(input: {
-  title: string;
-  description: string;
-  path: string;
-  year: string;
-  category: string;
-}) {
+function buildBreadcrumbJsonLd(
+  language: Language,
+  trail: { name: string; path: string }[]
+): JsonLd {
   return {
     "@context": "https://schema.org",
-    "@type": "CreativeWork",
-    name: input.title,
-    description: input.description,
-    url: siteUrl(input.path),
-    datePublished: input.year,
-    genre: input.category,
-    creator: {
-      "@type": "Person",
-      name: SITE.name,
-    },
+    "@type": "BreadcrumbList",
+    itemListElement: trail.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: pageUrl(item.path, language),
+    })),
   };
+}
+
+/* ---------- one place that decides the SEO data of every page ---------- */
+
+export function resolveSeo(pathname: string, language: Language): PageSeo {
+  const path = stripTrailingSlash(pathname);
+  const de = language === "de";
+  const person = buildPersonJsonLd(language);
+  const home = { name: de ? "Startseite" : "Home", path: "/" };
+  const defaults = {
+    language,
+    type: "website" as const,
+    image: absoluteAssetUrl(SITE.defaultOgImage),
+  };
+
+  const serviceSlug = getServiceSlugFromPath(path);
+  const service = serviceSlug ? getServiceBySlug(serviceSlug) : undefined;
+  if (serviceSlug && service) {
+    const content = getServiceContent(service, language);
+    return {
+      ...defaults,
+      title: content.seoTitle,
+      description: clip(content.seoDescription),
+      path: `/${serviceSlug}`,
+      jsonLd: [
+        person,
+        {
+          "@context": "https://schema.org",
+          "@type": "Service",
+          name: content.title,
+          description: content.seoDescription,
+          url: pageUrl(`/${serviceSlug}`, language),
+          provider: { "@id": `${siteUrl("/")}#person` },
+          areaServed: [
+            { "@type": "City", name: de ? "Wien" : "Vienna" },
+            { "@type": "Country", name: de ? "Österreich" : "Austria" },
+          ],
+        },
+        buildBreadcrumbJsonLd(language, [home, { name: content.title, path: `/${serviceSlug}` }]),
+      ],
+    };
+  }
+
+  const projectSlug = path.match(/^\/project\/([^/]+)$/)?.[1];
+  const project = projectSlug ? projects.find((item) => item.slug === projectSlug) : undefined;
+  if (project) {
+    const localized = localizeProject(project, language);
+    const routePath = `/project/${project.slug}`;
+    const image = absoluteAssetUrl(`/og/${project.slug}.jpg`);
+    return {
+      ...defaults,
+      title: `${localized.title} | ${SITE.fullName}`,
+      description: clip(localized.summary),
+      path: routePath,
+      type: "article",
+      image,
+      jsonLd: [
+        person,
+        {
+          "@context": "https://schema.org",
+          "@type": "CreativeWork",
+          name: localized.title,
+          headline: localized.title,
+          description: localized.summary,
+          url: pageUrl(routePath, language),
+          image,
+          inLanguage: language,
+          dateCreated: localized.year,
+          genre: localized.category,
+          keywords: localized.tags.join(", "),
+          creator: { "@id": `${siteUrl("/")}#person` },
+          ...(localized.links?.[0]?.startsWith("http") ? { sameAs: localized.links[0] } : {}),
+        },
+        buildBreadcrumbJsonLd(language, [home, { name: localized.title, path: routePath }]),
+      ],
+    };
+  }
+
+  if (path === "/impressum") {
+    return {
+      ...defaults,
+      title: de ? `Impressum | ${SITE.fullName}` : `Legal Notice | ${SITE.fullName}`,
+      description: de
+        ? "Impressum und rechtliche Informationen zum Portfolio von Harpreet Nehar."
+        : "Legal notice and contact information for Harpreet Nehar's portfolio.",
+      path,
+      jsonLd: [person],
+    };
+  }
+
+  if (path === "/datenschutz") {
+    return {
+      ...defaults,
+      title: de ? `Datenschutz | ${SITE.fullName}` : `Privacy Policy | ${SITE.fullName}`,
+      description: de
+        ? "Datenschutzerklärung für das Portfolio von Harpreet Nehar."
+        : "Privacy policy for Harpreet Nehar's portfolio website.",
+      path,
+      jsonLd: [person],
+    };
+  }
+
+  return {
+    ...defaults,
+    title: SITE.title[language],
+    description: SITE.description[language],
+    path: "/",
+    jsonLd: [person, buildWebsiteJsonLd(language), buildProjectListJsonLd(language)],
+  };
+}
+
+/* ---------- head tags: one list, used by the build and in the browser ---------- */
+
+type HeadTag =
+  | { tag: "meta"; attr: "name" | "property"; key: string; content: string }
+  | { tag: "link"; rel: string; href: string; hreflang?: string };
+
+function headTags(seo: PageSeo): HeadTag[] {
+  const canonical = pageUrl(seo.path, seo.language);
+  const locale = seo.language === "de" ? "de_AT" : "en_US";
+  const altLocale = seo.language === "de" ? "en_US" : "de_AT";
+  const meta = (attr: "name" | "property", key: string, content: string): HeadTag => ({
+    tag: "meta",
+    attr,
+    key,
+    content,
+  });
+
+  return [
+    meta("name", "description", seo.description),
+    meta("name", "robots", seo.noindex ? "noindex, follow" : "index, follow, max-image-preview:large"),
+    meta("name", "author", SITE.fullName),
+    meta("property", "og:title", seo.title),
+    meta("property", "og:description", seo.description),
+    meta("property", "og:type", seo.type),
+    meta("property", "og:url", canonical),
+    meta("property", "og:site_name", SITE.brand),
+    meta("property", "og:locale", locale),
+    meta("property", "og:locale:alternate", altLocale),
+    meta("property", "og:image", seo.image),
+    meta("property", "og:image:width", "1200"),
+    meta("property", "og:image:height", "630"),
+    meta("name", "twitter:card", "summary_large_image"),
+    meta("name", "twitter:title", seo.title),
+    meta("name", "twitter:description", seo.description),
+    meta("name", "twitter:image", seo.image),
+    { tag: "link", rel: "canonical", href: canonical },
+    { tag: "link", rel: "alternate", hreflang: "de", href: pageUrl(seo.path, "de") },
+    { tag: "link", rel: "alternate", hreflang: "en", href: pageUrl(seo.path, "en") },
+    { tag: "link", rel: "alternate", hreflang: "x-default", href: pageUrl(seo.path, "de") },
+  ];
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/** Head markup for the pre-rendered HTML files (see scripts/prerender.mjs). */
+export function renderHeadHtml(seo: PageSeo): string {
+  const lines = [`<title>${escapeHtml(seo.title)}</title>`];
+  for (const item of headTags(seo)) {
+    if (item.tag === "meta") {
+      lines.push(
+        `<meta ${item.attr}="${item.key}" content="${escapeHtml(item.content)}" ${META_ATTR}="true" />`
+      );
+    } else {
+      const hreflang = item.hreflang ? ` hreflang="${item.hreflang}"` : "";
+      lines.push(`<link rel="${item.rel}"${hreflang} href="${item.href}" ${META_ATTR}="true" />`);
+    }
+  }
+  for (const data of seo.jsonLd) {
+    lines.push(
+      `<script type="application/ld+json" ${META_ATTR}="true">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`
+    );
+  }
+  return lines.join("\n    ");
+}
+
+/** Keeps the head in sync while navigating inside the app. */
+export function applyPageSeo(seo: PageSeo) {
+  document.title = seo.title;
+  document.head.querySelectorAll(`[${META_ATTR}]`).forEach((node) => node.remove());
+
+  for (const item of headTags(seo)) {
+    const element = document.createElement(item.tag);
+    if (item.tag === "meta") {
+      element.setAttribute(item.attr, item.key);
+      element.setAttribute("content", item.content);
+    } else {
+      element.setAttribute("rel", item.rel);
+      if (item.hreflang) element.setAttribute("hreflang", item.hreflang);
+      element.setAttribute("href", item.href);
+    }
+    element.setAttribute(META_ATTR, "true");
+    document.head.appendChild(element);
+  }
+
+  for (const data of seo.jsonLd) {
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.setAttribute(META_ATTR, "true");
+    script.textContent = JSON.stringify(data);
+    document.head.appendChild(script);
+  }
 }
